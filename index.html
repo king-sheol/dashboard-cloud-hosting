@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Облачные хостинги — сравнение VPS/облачных провайдеров — Dashboard</title>
+
+    <!-- ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+
+    <!-- AG Grid -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ag-grid-community@29.3.5/styles/ag-grid.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ag-grid-community@29.3.5/styles/ag-theme-alpine.css">
+    <script src="https://cdn.jsdelivr.net/npm/ag-grid-community@29.3.5/dist/ag-grid-community.min.js"></script>
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@0.460"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        base: '#0f172a',
+                        surface: '#1e293b',
+                        border: '#334155'
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* ===== Design Tokens ===== */
+        :root {
+            --color-base: #0f172a;
+            --color-surface: #1e293b;
+            --color-border: #334155;
+            --color-text: #f8fafc;
+            --color-text-secondary: #94a3b8;
+            --color-text-muted: #64748b;
+        }
+
+        /* ===== Body ===== */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-variant-numeric: tabular-nums;
+            background-color: #020617;
+            color: var(--color-text);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        /* ===== AG Grid Dark Overrides ===== */
+        .ag-theme-alpine-dark {
+            --ag-background-color: #1e293b;
+            --ag-header-background-color: #0f172a;
+            --ag-odd-row-background-color: #1e293b;
+            --ag-row-hover-color: rgba(96, 165, 250, 0.08);
+            --ag-border-color: #334155;
+            --ag-foreground-color: #f1f5f9;
+            --ag-secondary-foreground-color: #94a3b8;
+            --ag-header-foreground-color: #94a3b8;
+            --ag-range-selection-border-color: #60a5fa;
+            --ag-selected-row-background-color: rgba(96, 165, 250, 0.12);
+            --ag-font-size: 13px;
+            --ag-row-border-color: #334155;
+        }
+        .ag-theme-alpine-dark .ag-header-cell {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.05em;
+        }
+        .ag-theme-alpine-dark .ag-row {
+            cursor: pointer;
+        }
+        .ag-theme-alpine-dark .ag-paging-panel {
+            background-color: #0f172a;
+            border-top: 1px solid #334155;
+            color: #94a3b8;
+        }
+
+        /* ===== Glass Card ===== */
+        .glass-card {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+        .glass-card:hover {
+            border-color: rgba(96, 165, 250, 0.4);
+            box-shadow: 0 0 20px rgba(96, 165, 250, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* ===== Badges ===== */
+        .badge-yes {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 10px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 600;
+            background-color: rgba(5, 150, 105, 0.15);
+            color: #059669;
+            border: 1px solid rgba(5, 150, 105, 0.3);
+        }
+        .badge-no {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 10px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 600;
+            background-color: rgba(220, 38, 38, 0.15);
+            color: #dc2626;
+            border: 1px solid rgba(220, 38, 38, 0.3);
+        }
+        .badge-partial {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 10px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 600;
+            background-color: rgba(217, 119, 6, 0.15);
+            color: #d97706;
+            border: 1px solid rgba(217, 119, 6, 0.3);
+        }
+        .badge-na {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 10px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 600;
+            background-color: rgba(71, 85, 105, 0.15);
+            color: #475569;
+            border: 1px solid rgba(71, 85, 105, 0.3);
+        }
+        .badge-promo {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 10px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 600;
+            background-color: rgba(217, 119, 6, 0.15);
+            color: #d97706;
+            border: 1px solid rgba(217, 119, 6, 0.3);
+        }
+        .badge-budget {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 10px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 600;
+            background-color: rgba(5, 150, 105, 0.15);
+            color: #059669;
+            border: 1px solid rgba(5, 150, 105, 0.3);
+        }
+        .badge-mid {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 10px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 600;
+            background-color: rgba(96, 165, 250, 0.15);
+            color: #60a5fa;
+            border: 1px solid rgba(96, 165, 250, 0.3);
+        }
+        .badge-premium {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 10px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 600;
+            background-color: rgba(168, 85, 247, 0.15);
+            color: #a855f7;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+
+        /* ===== Rating Stars ===== */
+        .rating-stars {
+            display: inline-flex;
+            gap: 2px;
+        }
+        .rating-stars .star-filled {
+            color: #fbbf24;
+        }
+        .rating-stars .star-empty {
+            color: #475569;
+        }
+
+        /* ===== Progress Bar ===== */
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background-color: #334155;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #60a5fa, #34d399);
+            transition: width 0.6s ease;
+        }
+
+        /* ===== Trend Indicators ===== */
+        .trend-up {
+            color: #34d399;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .trend-down {
+            color: #f87171;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        /* ===== Loading Skeleton ===== */
+        @keyframes skeleton-pulse {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        .skeleton {
+            background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+            background-size: 200% 100%;
+            animation: skeleton-pulse 1.8s ease-in-out infinite;
+            border-radius: 8px;
+        }
+        .skeleton-text {
+            height: 16px;
+            margin-bottom: 8px;
+        }
+        .skeleton-title {
+            height: 24px;
+            width: 60%;
+            margin-bottom: 12px;
+        }
+        .skeleton-card {
+            height: 120px;
+            border-radius: 12px;
+        }
+        .skeleton-chart {
+            height: 300px;
+            border-radius: 12px;
+        }
+        .skeleton-table {
+            height: 400px;
+            border-radius: 12px;
+        }
+
+        /* ===== Empty State ===== */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 48px 24px;
+            text-align: center;
+            color: var(--color-text-muted);
+        }
+        .empty-state i {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        .empty-state p {
+            font-size: 14px;
+            max-width: 320px;
+            line-height: 1.5;
+        }
+
+        /* ===== Error State ===== */
+        .error-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 24px;
+            text-align: center;
+            border: 2px dashed #dc2626;
+            border-radius: 12px;
+            background-color: rgba(220, 38, 38, 0.05);
+            color: #f87171;
+        }
+        .error-state i {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 12px;
+        }
+        .error-state p {
+            font-size: 14px;
+            max-width: 400px;
+            line-height: 1.5;
+        }
+
+        /* ===== Detail Panel ===== */
+        .detail-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 40;
+        }
+        .detail-overlay.open {
+            display: block;
+        }
+        .detail-panel {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 400px;
+            height: 100vh;
+            background-color: var(--color-surface);
+            border-left: 1px solid var(--color-border);
+            z-index: 50;
+            overflow-y: auto;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            padding: 24px;
+        }
+        .detail-panel.open {
+            transform: translateX(0);
+        }
+        .detail-panel .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--color-border);
+        }
+        .detail-panel .detail-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--color-text);
+        }
+        .detail-panel .detail-close {
+            cursor: pointer;
+            color: var(--color-text-muted);
+            transition: color 0.2s;
+            background: none;
+            border: none;
+            padding: 4px;
+        }
+        .detail-panel .detail-close:hover {
+            color: var(--color-text);
+        }
+        .detail-panel .detail-field {
+            margin-bottom: 16px;
+        }
+        .detail-panel .detail-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--color-text-muted);
+            margin-bottom: 4px;
+        }
+        .detail-panel .detail-value {
+            font-size: 14px;
+            color: var(--color-text);
+            line-height: 1.5;
+            word-break: break-word;
+        }
+        .detail-panel .detail-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #60a5fa;
+            background-color: rgba(96, 165, 250, 0.1);
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .detail-panel .detail-link:hover {
+            background-color: rgba(96, 165, 250, 0.2);
+        }
+
+        /* ===== Range Slider ===== */
+        .range-slider-container {
+            position: relative;
+            width: 100%;
+            height: 40px;
+            margin: 8px 0 24px 0;
+        }
+        .range-slider-track {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background-color: #334155;
+            border-radius: 3px;
+            transform: translateY(-50%);
+        }
+        .range-slider-fill {
+            position: absolute;
+            top: 50%;
+            height: 6px;
+            background: linear-gradient(90deg, #60a5fa, #34d399);
+            border-radius: 3px;
+            transform: translateY(-50%);
+        }
+        .range-slider-handle {
+            position: absolute;
+            top: 50%;
+            width: 18px;
+            height: 18px;
+            background-color: #60a5fa;
+            border: 2px solid #0f172a;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            cursor: grab;
+            z-index: 2;
+            transition: box-shadow 0.2s;
+        }
+        .range-slider-handle:hover {
+            box-shadow: 0 0 8px rgba(96, 165, 250, 0.5);
+        }
+        .range-slider-handle:active {
+            cursor: grabbing;
+        }
+        .range-slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--color-text-muted);
+            margin-top: 4px;
+        }
+
+        /* ===== Footer ===== */
+        .dashboard-footer {
+            border-top: 1px solid var(--color-border);
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            color: var(--color-text-muted);
+            font-size: 12px;
+        }
+        .dashboard-footer a {
+            color: var(--color-text-secondary);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .dashboard-footer a:hover {
+            color: #60a5fa;
+        }
+
+        /* ===== Sidebar ===== */
+        .sidebar {
+            width: 256px;
+            flex-shrink: 0;
+            border-right: 1px solid var(--color-border);
+            padding-right: 24px;
+        }
+        .sidebar-search input {
+            width: 100%;
+            padding: 10px 12px 10px 36px;
+            background-color: var(--color-base);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            color: var(--color-text);
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .sidebar-search input:focus {
+            border-color: #60a5fa;
+        }
+        .sidebar-search input::placeholder {
+            color: var(--color-text-muted);
+        }
+        .sidebar label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--color-text-muted);
+            margin-bottom: 6px;
+        }
+        .sidebar select {
+            width: 100%;
+            padding: 8px 12px;
+            background-color: var(--color-base);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            color: var(--color-text);
+            font-size: 13px;
+            outline: none;
+            cursor: pointer;
+        }
+        .sidebar select:focus {
+            border-color: #60a5fa;
+        }
+
+        /* ===== Mobile Toggle ===== */
+        .sidebar-toggle {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 35;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background-color: #60a5fa;
+            color: #0f172a;
+            border: none;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(96, 165, 250, 0.3);
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                z-index: 30;
+                background-color: var(--color-surface);
+                border-right: 1px solid var(--color-border);
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+                overflow-y: auto;
+                padding: 16px;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .sidebar-toggle {
+                display: flex;
+            }
+            #kpi-grid {
+                grid-template-columns: repeat(2, 1fr) !important;
+            }
+            .detail-panel {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== Header ===== -->
+    <header class="px-6 pt-6 pb-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="font-bold text-white" style="font-size:30px;">Облачные хостинги — сравнение VPS/облачных провайдеров</h1>
+                <p class="text-sm mt-1" style="color: var(--color-text-secondary);">
+                    Собрано 2026-03-19 &middot; 28 провайдеров &middot; 4 источника
+                </p>
+            </div>
+            <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Фильтры">
+                <i data-lucide="sliders-horizontal" style="width:20px;height:20px;"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ===== KPI Grid ===== -->
+    <section class="px-6 mb-6">
+        <div id="kpi-grid" class="grid grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- ===== Main Layout: Sidebar + Content ===== -->
+    <div class="flex px-6 gap-6">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-search relative mb-5">
+                <i data-lucide="search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--color-text-muted);"></i>
+                <input type="text" id="search-input" placeholder="Поиск провайдеров..." oninput="applyFilters()">
+            </div>
+            <div id="filter-dropdowns" class="space-y-4 mb-5"></div>
+            <div id="filter-range-sliders" class="space-y-2 mb-5"></div>
+            <button onclick="resetFilters()" class="w-full py-2 px-4 text-sm font-medium rounded-lg border transition-colors" style="border-color:var(--color-border);color:var(--color-text-secondary);background:transparent;" onmouseover="this.style.borderColor='#60a5fa';this.style.color='#60a5fa';" onmouseout="this.style.borderColor='var(--color-border)';this.style.color='var(--color-text-secondary)';">
+                <i data-lucide="rotate-ccw" style="width:14px;height:14px;display:inline;vertical-align:-2px;margin-right:4px;"></i>
+                Сбросить фильтры
+            </button>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 min-w-0 space-y-6 pb-6">
+            <!-- Primary Chart -->
+            <section class="glass-card">
+                <h2 class="font-semibold text-white mb-4" style="font-size:20px;" id="chart-primary-title">Стоимость VPS по провайдерам</h2>
+                <div id="chart-primary" style="width:100%;height:520px;"></div>
+            </section>
+
+            <!-- Comparison Chart -->
+            <section class="glass-card">
+                <h2 class="font-semibold text-white mb-4" style="font-size:20px;" id="chart-comparison-title">Цена vs RAM (размер = SSD)</h2>
+                <div id="chart-comparison" style="width:100%;height:400px;"></div>
+            </section>
+
+            <!-- Data Table -->
+            <section class="glass-card">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-semibold text-white" style="font-size:20px;">Таблица провайдеров</h2>
+                    <button onclick="exportCSV()" class="flex items-center gap-2 py-2 px-4 text-sm font-medium rounded-lg transition-colors" style="background:rgba(96,165,250,0.1);color:#60a5fa;border:1px solid rgba(96,165,250,0.3);" onmouseover="this.style.background='rgba(96,165,250,0.2)';" onmouseout="this.style.background='rgba(96,165,250,0.1)';">
+                        <i data-lucide="download" style="width:14px;height:14px;"></i>
+                        Экспорт CSV
+                    </button>
+                </div>
+                <div id="data-table" class="ag-theme-alpine-dark" style="width:100%;height:600px;border-radius:8px;overflow:hidden;"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ===== Detail Panel + Overlay ===== -->
+    <div class="detail-overlay" id="detail-overlay" onclick="closeDetailPanel()"></div>
+    <div class="detail-panel" id="detail-panel">
+        <div class="detail-header">
+            <h3 id="detail-title">Подробности</h3>
+            <button class="detail-close" onclick="closeDetailPanel()" aria-label="Закрыть">
+                <i data-lucide="x" style="width:20px;height:20px;"></i>
+            </button>
+        </div>
+        <div id="detail-content"></div>
+    </div>
+
+    <!-- ===== Footer ===== -->
+    <footer id="dashboard-footer"></footer>
+
+    <!-- ===== JavaScript ===== -->
+    <script>
+    /* ============================================================
+       DATA
+       ============================================================ */
+    var allData = [
+        {"Name":"RuVDS","Source URL":"https://ruvds.com","Collection Date":"2026-03-19","Страна":"Россия","Минимальная цена VPS (мес.)":"30 руб. (промо)","Цена (руб.)":30,"CPU (vCPU)":"","RAM (ГБ)":"","SSD (ГБ)":"","Трафик":"N/A","Дата-центры (локации)":"Россия, Германия, Нидерланды, Великобритания, Казахстан, Швейцария","Uptime SLA":"N/A","Поддержка 24/7":"N/A","Рейтинг hostinghub (из 10)":8.3,"Бенчмарк vpsbenchmarks (из 100)":"","Источники":"hostinghub","Сегмент":"Россия","Ценовой тир":"Промо"},
+        {"Name":"FirstByte","Source URL":"https://firstbyte.ru","Collection Date":"2026-03-19","Страна":"Россия","Минимальная цена VPS (мес.)":"75 руб.","Цена (руб.)":75,"CPU (vCPU)":1,"RAM (ГБ)":0.75,"SSD (ГБ)":7,"Трафик":"N/A","Дата-центры (локации)":"N/A","Uptime SLA":"N/A","Поддержка 24/7":"N/A","Рейтинг hostinghub (из 10)":"","Бенчмарк vpsbenchmarks (из 100)":"","Источники":"pikabu","Сегмент":"Россия","Ценовой тир":"Бюджет"},
+        {"Name":"Макхост","Source URL":"https://mchost.ru","Collection Date":"2026-03-19","Страна":"Россия","Минимальная цена VPS (мес.)":"79 руб.","Цена (руб.)":79,"CPU (vCPU)":1,"RAM (ГБ)":0.6,"SSD (ГБ)":5,"Трафик":"Неограниченный","Дата-центры (локации)":"Россия, Европа","Uptime SLA":"N/A","Поддержка 24/7":"Да","Рейтинг hostinghub (из 10)":"","Бенчмарк vpsbenchmarks (из 100)":"","Источники":"pikabu, vc.ru","Сегмент":"Россия","Ценовой тир":"Бюджет"},
+        {"Name":"Cloud4box","Source URL":"https://cloud4box.com","Collection Date":"2026-03-19","Страна":"Россия","Минимальная цена VPS (мес.)":"88 руб.","Цена (руб.)":88,"CPU (vCPU)":"","RAM (ГБ)":"","SSD (ГБ)":"","Трафик":"N/A","Дата-центры (локации)":"28 стран","Uptime SLA":"N/A","Поддержка 24/7":"N/A","Рейтинг hostinghub (из 10)":8.5,"Бенчмарк vpsbenchmarks (из 100)":"","Источники":"hostinghub, pikabu","Сегмент":"Россия","Ценовой тир":"Бюджет"},
+        {"Name":"AdminVPS","Source URL":"https://adminvps.ru","Collection Date":"2026-03-19","Страна":"Россия","Минимальная цена VPS (мес.)":"90 руб.","Цена (руб.)":90,"CPU (vCPU)":1,"RAM (ГБ)":1,"SSD (ГБ)":15,"Трафик":"N/A","Дата-центры (локации)":"Россия, Германия, Нидерланды, Беларусь, Казахстан, Финляндия","Uptime SLA":"99.98%","Поддержка 24/7":"Да","Рейтинг hostinghub (из 10)":8.5,"Бенчмарк vpsbenchmarks (из 100)":"","Источники":"hostinghub, pikabu, vc.ru","Сегмент":"Россия","Ценовой тир":"Бюджет"},
+        {"Name":"Рег.ру","Source URL":"https://reg.ru","Collection Date":"2026-03-19","Страна":"Россия","Минимальная цена VPS (мес.)":"149 руб.","Цена (руб.)":149,"CPU (vCPU)":"","RAM (ГБ)":"","SSD (ГБ)":"","Трафик":"N/A","Дата-центры (локации)":"Россия (Москва, Санкт-Петербург)","Uptime SLA":"99.98%","Поддержка 24/7":"Да","Рейтинг hostinghub (из 10)":8.3,"Бенчмарк vpsbenchmarks (из 100)":"","Источники":"hostinghub, vc.ru","Сегмент":"Россия","Ценовой тир":"Бюджет"},
+        {"Name":"Macloud","Source URL":"https://macloud.ru","Collection Date":"2026-03-19","Страна":"Россия","Минимальная цена VPS (мес.)":"150 руб.","Цена (руб.)":150,"CPU (vCPU)":"","RAM (ГБ)":"","SSD (ГБ)":"","Трафик":"N/A","Дата-центры (локации)":"N/A","Uptime SLA":"N/A","Поддержка 24/7":"N/A","Рейтинг hostinghub (из 10)":"","Бенчмарк vpsbenchmarks (из 100)":"","Источники":"pikabu","Сегмент":"Россия","Ценовой тир":"Средний"},
+        {"Name":"SpaceWeb","Source URL":"https://sweb.ru","Collection Date":"2026-03-19","Страна":"Россия","Минимальная цена VPS (мес.)":"151 руб.","Цена (руб.)":151,"CPU (vCPU)":"","RAM (ГБ)":"","SSD (ГБ)":"","Трафик":"N/A","Дата-центры (локации)":"Россия","Uptime SLA":"N/A","Поддержка 24/7":"Да","Рейтинг hostinghub (из 10)":8.3,"Бенчмарк vpsbenchmarks (из 100)":"","Источники":"hostinghub, pikabu, vc.ru","Сегмент":"Россия","Ценовой тир":"Средний"},
+        {"Name":"FirstVDS","Source URL":"https://firstvds.ru","Collection Date":"2026-03-19","Страна":"Россия","Минимальная цена VPS (мес.)":"179 руб.","Цена (руб.)":179,"CPU (vCPU)":1,"RAM (ГБ)":1,"SSD (ГБ)":15,"Трафик":"N/A","Дата-центры (локации)":"Россия","Uptime SLA":"N/A","Поддержка 24/7":"N/A","Рейтинг hostinghub (из 10)":8.3,"Бенчмарк vpsbenchmarks (из 100)":"","Источники":"hostinghub, pikabu","Сегмент":"Россия","Ценовой тир":"Средний"},
+        {"Name":"Timeweb Cloud","Source URL":"https://timeweb.cloud","Collection Date":"2026-03-19","Страна":"Россия","Минимальная цена VPS (мес.)":"188 руб.","Цена (руб.)":188,"CPU (vCPU)":1,"RAM (ГБ)":1,"SSD (ГБ)":15,"Трафик":"N/A","Дата-центры (локации)":"Россия, Нидерланды, Казахстан, Польша","Uptime SLA":"99.98%","Поддержка 24/7":"Да","Рейтинг hostinghub (из 10)":9.5,"Бенчмарк vpsbenchmarks (из 100)":"","Источники":"hostinghub, pikabu, vc.ru","Сегмент":"Россия","Ценовой тир":"Средний"},
+        {"Name":"Sprintbox","Source URL":"https://sprintbox.ru","Collection Date":"2026-03-19","Страна":"Россия","Минимальная цена VPS (мес.)":"199 руб.","Цена (руб.)":199,"CPU (vCPU)":"","RAM (ГБ)":"","SSD (ГБ)":"","Трафик":"Безлимитный","Дата-центры (локации)":"Россия","Uptime SLA":"N/A","Поддержка 24/7":"Да","Рейтинг hostinghub (из 10)":8.3,"Бенчмарк vpsbenchmarks (из 100)":"","Источники":"hostinghub, vc.ru","Сегмент":"Россия","Ценовой тир":"Средний"},
+        {"Name":"Selectel","Source URL":"https://selectel.ru","Collection Date":"2026-03-19","Страна":"Россия","Минимальная цена VPS (мес.)":"200 руб.","Цена (руб.)":200,"CPU (vCPU)":"","RAM (ГБ)":"","SSD (ГБ)":"","Трафик":"N/A","Дата-центры (локации)":"Россия","Uptime SLA":"N/A","Поддержка 24/7":"N/A","Рейтинг hostinghub (из 10)":9.0,"Бенчмарк vpsbenchmarks (из 100)":"","Источники":"hostinghub, pikabu","Сегмент":"Россия","Ценовой тир":"Средний"},
+        {"Name":"Beget","Source URL":"https://beget.com","Collection Date":"2026-03-19","Страна":"Россия","Минимальная цена VPS (мес.)":"210 руб.","Цена (руб.)":210,"CPU (vCPU)":1,"RAM (ГБ)":1,"SSD (ГБ)":10,"Трафик":"N/A","Дата-центры (локации)":"Россия, Казахстан, Латвия","Uptime SLA":"N/A","Поддержка 24/7":"Да","Рейтинг hostinghub (из 10)":9.8,"Бенчмарк vpsbenchmarks (из 100)":"","Источники":"hostinghub, pikabu, vc.ru","Сегмент":"Россия","Ценовой тир":"Средний"},
+        {"Name":"Hostland","Source URL":"https://hostland.ru","Collection Date":"2026-03-19","Страна":"Россия","Минимальная цена VPS (мес.)":"216 руб.","Цена (руб.)":216,"CPU (vCPU)":2,"RAM (ГБ)":4,"SSD (ГБ)":30,"Трафик":"N/A","Дата-центры (локации)":"N/A","Uptime SLA":"N/A","Поддержка 24/7":"Да","Рейтинг hostinghub (из 10)":"","Бенчмарк vpsbenchmarks (из 100)":"","Источники":"pikabu, vc.ru","Сегмент":"Россия","Ценовой тир":"Средний"},
+        {"Name":"Serverspace","Source URL":"https://serverspace.ru","Collection Date":"2026-03-19","Страна":"Россия","Минимальная цена VPS (мес.)":"249 руб.","Цена (руб.)":249,"CPU (vCPU)":"","RAM (ГБ)":"","SSD (ГБ)":"","Трафик":"N/A","Дата-центры (локации)":"Россия, США, Нидерланды, Беларусь, Бразилия, Казахстан, Канада, ОАЭ, Турция","Uptime SLA":"N/A","Поддержка 24/7":"N/A","Рейтинг hostinghub (из 10)":8.3,"Бенчмарк vpsbenchmarks (из 100)":"","Источники":"hostinghub","Сегмент":"Россия","Ценовой тир":"Средний"},
+        {"Name":"Aeza","Source URL":"https://aeza.net","Collection Date":"2026-03-19","Страна":"Великобритания","Минимальная цена VPS (мес.)":"260 руб.","Цена (руб.)":260,"CPU (vCPU)":1,"RAM (ГБ)":2,"SSD (ГБ)":30,"Трафик":"N/A","Дата-центры (локации)":"Россия, США, Германия, Нидерланды, Австрия, Великобритания, Финляндия, Франция, Швеция","Uptime SLA":"N/A","Поддержка 24/7":"N/A","Рейтинг hostinghub (из 10)":9.3,"Бенчмарк vpsbenchmarks (из 100)":"","Источники":"hostinghub, pikabu","Сегмент":"Международный","Ценовой тир":"Средний"},
+        {"Name":"OVHcloud","Source URL":"https://ovhcloud.com","Collection Date":"2026-03-19","Страна":"Франция","Минимальная цена VPS (мес.)":"$3.57","Цена (руб.)":330,"CPU (vCPU)":1,"RAM (ГБ)":2,"SSD (ГБ)":20,"Трафик":"Безлимитный","Дата-центры (локации)":"Франция, Германия, Великобритания, США, Канада, Азия, Австралия","Uptime SLA":"99.99%","Поддержка 24/7":"Да","Рейтинг hostinghub (из 10)":"","Бенчмарк vpsbenchmarks (из 100)":49,"Источники":"vpsbenchmarks","Сегмент":"Международный","Ценовой тир":"Средний"},
+        {"Name":"VDSina","Source URL":"https://vdsina.com","Collection Date":"2026-03-19","Страна":"Россия","Минимальная цена VPS (мес.)":"330 руб.","Цена (руб.)":330,"CPU (vCPU)":1,"RAM (ГБ)":2,"SSD (ГБ)":50,"Трафик":"N/A","Дата-центры (локации)":"Россия, Нидерланды","Uptime SLA":"N/A","Поддержка 24/7":"N/A","Рейтинг hostinghub (из 10)":8.8,"Бенчмарк vpsbenchmarks (из 100)":"","Источники":"hostinghub, pikabu","Сегмент":"Россия","Ценовой тир":"Средний"},
+        {"Name":"SmartApe","Source URL":"https://smartape.ru","Collection Date":"2026-03-19","Страна":"Россия","Минимальная цена VPS (мес.)":"345 руб.","Цена (руб.)":345,"CPU (vCPU)":"","RAM (ГБ)":"","SSD (ГБ)":"","Трафик":"Безлимитный (200 Мбит/с)","Дата-центры (локации)":"Россия, Чехия","Uptime SLA":"99.982%","Поддержка 24/7":"Да","Рейтинг hostinghub (из 10)":9.3,"Бенчмарк vpsbenchmarks (из 100)":"","Источники":"hostinghub, pikabu, vc.ru","Сегмент":"Россия","Ценовой тир":"Средний"},
+        {"Name":"Hetzner","Source URL":"https://hetzner.com","Collection Date":"2026-03-19","Страна":"Германия","Минимальная цена VPS (мес.)":"$3.79","Цена (руб.)":350,"CPU (vCPU)":2,"RAM (ГБ)":4,"SSD (ГБ)":40,"Трафик":"20 TB","Дата-центры (локации)":"Германия, Финляндия, США, Сингапур","Uptime SLA":"99.9%","Поддержка 24/7":"Да","Рейтинг hostinghub (из 10)":"","Бенчмарк vpsbenchmarks (из 100)":80,"Источники":"vpsbenchmarks","Сегмент":"Международный","Ценовой тир":"Премиум"},
+        {"Name":"DigitalOcean","Source URL":"https://digitalocean.com","Collection Date":"2026-03-19","Страна":"США","Минимальная цена VPS (мес.)":"$4.00","Цена (руб.)":370,"CPU (vCPU)":1,"RAM (ГБ)":0.5,"SSD (ГБ)":10,"Трафик":"500 GB","Дата-центры (локации)":"США, Европа, Азия, Австралия","Uptime SLA":"99.99%","Поддержка 24/7":"Да","Рейтинг hostinghub (из 10)":"","Бенчмарк vpsbenchmarks (из 100)":50,"Источники":"vpsbenchmarks","Сегмент":"Международный","Ценовой тир":"Премиум"},
+        {"Name":"Fornex","Source URL":"https://fornex.com","Collection Date":"2026-03-19","Страна":"Германия","Минимальная цена VPS (мес.)":"374 руб.","Цена (руб.)":374,"CPU (vCPU)":"","RAM (ГБ)":"","SSD (ГБ)":"","Трафик":"N/A","Дата-центры (локации)":"Россия, США, Германия, Нидерланды, Испания, Швейцария","Uptime SLA":"N/A","Поддержка 24/7":"N/A","Рейтинг hostinghub (из 10)":9.0,"Бенчмарк vpsbenchmarks (из 100)":"","Источники":"hostinghub, pikabu","Сегмент":"Международный","Ценовой тир":"Премиум"},
+        {"Name":"NetAngels","Source URL":"https://netangels.ru","Collection Date":"2026-03-19","Страна":"Россия","Минимальная цена VPS (мес.)":"384 руб.","Цена (руб.)":384,"CPU (vCPU)":2,"RAM (ГБ)":1,"SSD (ГБ)":10,"Трафик":"N/A","Дата-центры (локации)":"N/A","Uptime SLA":"N/A","Поддержка 24/7":"N/A","Рейтинг hostinghub (из 10)":"","Бенчмарк vpsbenchmarks (из 100)":"","Источники":"pikabu","Сегмент":"Россия","Ценовой тир":"Премиум"},
+        {"Name":"Majordomo","Source URL":"https://majordomo.ru","Collection Date":"2026-03-19","Страна":"Россия","Минимальная цена VPS (мес.)":"385 руб.","Цена (руб.)":385,"CPU (vCPU)":"","RAM (ГБ)":"","SSD (ГБ)":"","Трафик":"N/A","Дата-центры (локации)":"N/A","Uptime SLA":"N/A","Поддержка 24/7":"N/A","Рейтинг hostinghub (из 10)":"","Бенчмарк vpsbenchmarks (из 100)":"","Источники":"pikabu","Сегмент":"Россия","Ценовой тир":"Премиум"},
+        {"Name":"Hostinger","Source URL":"https://hostinger.com","Collection Date":"2026-03-19","Страна":"Литва","Минимальная цена VPS (мес.)":"$4.99","Цена (руб.)":462,"CPU (vCPU)":1,"RAM (ГБ)":4,"SSD (ГБ)":50,"Трафик":"4 TB","Дата-центры (локации)":"США, Европа, Азия, Южная Америка","Uptime SLA":"99.9%","Поддержка 24/7":"Да","Рейтинг hostinghub (из 10)":"","Бенчмарк vpsbenchmarks (из 100)":35,"Источники":"vpsbenchmarks","Сегмент":"Международный","Ценовой тир":"Премиум"},
+        {"Name":"Linode (Akamai)","Source URL":"https://linode.com","Collection Date":"2026-03-19","Страна":"США","Минимальная цена VPS (мес.)":"$5.00","Цена (руб.)":463,"CPU (vCPU)":1,"RAM (ГБ)":1,"SSD (ГБ)":25,"Трафик":"1 TB","Дата-центры (локации)":"США, Европа, Азия, Австралия","Uptime SLA":"99.99%","Поддержка 24/7":"Да","Рейтинг hostinghub (из 10)":"","Бенчмарк vpsbenchmarks (из 100)":48,"Источники":"vpsbenchmarks","Сегмент":"Международный","Ценовой тир":"Премиум"},
+        {"Name":"UpCloud","Source URL":"https://upcloud.com","Collection Date":"2026-03-19","Страна":"Финляндия","Минимальная цена VPS (мес.)":"$5.50","Цена (руб.)":510,"CPU (vCPU)":1,"RAM (ГБ)":1,"SSD (ГБ)":25,"Трафик":"1 TB","Дата-центры (локации)":"Финляндия, США, Великобритания, Германия, Нидерланды, Сингапур","Uptime SLA":"100%","Поддержка 24/7":"Да","Рейтинг hostinghub (из 10)":"","Бенчмарк vpsbenchmarks (из 100)":43,"Источники":"vpsbenchmarks","Сегмент":"Международный","Ценовой тир":"Премиум"},
+        {"Name":"Vultr","Source URL":"https://vultr.com","Collection Date":"2026-03-19","Страна":"США","Минимальная цена VPS (мес.)":"$6.00","Цена (руб.)":555,"CPU (vCPU)":1,"RAM (ГБ)":1,"SSD (ГБ)":25,"Трафик":"2 TB","Дата-центры (локации)":"32 локации по всему миру","Uptime SLA":"99.99%","Поддержка 24/7":"Да","Рейтинг hostinghub (из 10)":"","Бенчмарк vpsbenchmarks (из 100)":54,"Источники":"vpsbenchmarks","Сегмент":"Международный","Ценовой тир":"Премиум"}
+    ];
+
+    var COLUMNS = {
+        "Name": {"type":"text","label":"Провайдер"},
+        "Source URL": {"type":"url","label":"Сайт"},
+        "Collection Date": {"type":"date","label":"Дата сбора"},
+        "Страна": {"type":"text","label":"Страна"},
+        "Минимальная цена VPS (мес.)": {"type":"text","label":"Мин. цена"},
+        "Цена (руб.)": {"type":"integer","label":"Цена, руб."},
+        "CPU (vCPU)": {"type":"integer","label":"CPU"},
+        "RAM (ГБ)": {"type":"integer","label":"RAM, ГБ"},
+        "SSD (ГБ)": {"type":"integer","label":"SSD, ГБ"},
+        "Трафик": {"type":"text","label":"Трафик"},
+        "Дата-центры (локации)": {"type":"longtext","label":"Дата-центры"},
+        "Uptime SLA": {"type":"text","label":"Uptime SLA"},
+        "Поддержка 24/7": {"type":"boolean","label":"24/7"},
+        "Рейтинг hostinghub (из 10)": {"type":"rating","label":"Рейтинг HH"},
+        "Бенчмарк vpsbenchmarks (из 100)": {"type":"integer","label":"Бенчмарк"},
+        "Источники": {"type":"text","label":"Источники"},
+        "Сегмент": {"type":"text","label":"Сегмент"},
+        "Ценовой тир": {"type":"text","label":"Ценовой тир"}
+    };
+
+    /* ============================================================
+       GLOBAL STATE
+       ============================================================ */
+    // Strip BOM from column names
+    allData.forEach(function(row) {
+        Object.keys(row).forEach(function(key) {
+            if (key.charCodeAt(0) === 0xFEFF) {
+                var cleanKey = key.substring(1);
+                row[cleanKey] = row[key];
+                delete row[key];
+            }
+        });
+    });
+
+    var filteredData = allData.slice();
+    var activeFilters = {};
+    var rangeFilters = {};
+    var gridApi = null;
+    var chartInstances = {};
+
+    /* ============================================================
+       CHART CONSTANTS
+       ============================================================ */
+    var CHART_COLORS = ['#60a5fa','#34d399','#fbbf24','#f87171','#a78bfa','#22d3ee','#fb923c','#e879f9'];
+    var COLOR_RUSSIA = '#64748b';
+    var COLOR_INTL = '#2dd4bf';
+    var COLOR_PROMO = '#d97706';
+    var TOOLTIP_STYLE = {
+        backgroundColor: '#1e293b',
+        borderColor: '#334155',
+        textStyle: { color: '#f1f5f9' },
+        extraCssText: 'max-width:400px;white-space:normal;word-wrap:break-word;'
+    };
+    var AXIS_STYLE = {
+        color: '#94a3b8'
+    };
+
+    /* ============================================================
+       UTILITY: formatNumber (returns HTML)
+       ============================================================ */
+    function formatNumber(value, type) {
+        if (value === null || value === undefined || value === '' || value === 'N/A') {
+            return '<span class="badge-na">---</span>';
+        }
+        var num = parseFloat(value);
+        switch (type) {
+            case 'integer':
+                if (isNaN(num)) return '<span class="badge-na">---</span>';
+                if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+                if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+                return Math.round(num).toLocaleString('ru-RU');
+            case 'currency':
+                if (isNaN(num)) return '<span class="badge-na">---</span>';
+                return num.toLocaleString('ru-RU') + ' \u20BD';
+            case 'percent':
+                if (isNaN(num)) return '<span class="badge-na">---</span>';
+                return num.toFixed(1) + '%';
+            case 'rating':
+                if (isNaN(num)) return '<span class="badge-na">---</span>';
+                var maxStars = num <= 5 ? 5 : 10;
+                var displayStars = num <= 5 ? Math.round(num) : Math.round(num / 2);
+                var stars = '';
+                for (var i = 1; i <= 5; i++) {
+                    if (i <= displayStars) {
+                        stars += '<span class="star-filled">&#9733;</span>';
+                    } else {
+                        stars += '<span class="star-empty">&#9733;</span>';
+                    }
+                }
+                return '<span class="rating-stars">' + stars + '</span> <span style="color:var(--color-text-secondary);font-size:12px;">(' + num.toFixed(1) + '/' + maxStars + ')</span>';
+            default:
+                return String(value);
+        }
+    }
+
+    /* ============================================================
+       UTILITY: formatNumberText (plain text for charts/KPIs)
+       ============================================================ */
+    function formatNumberText(value, type) {
+        if (value === null || value === undefined || value === '' || value === 'N/A') {
+            return '---';
+        }
+        var num = parseFloat(value);
+        switch (type) {
+            case 'integer':
+                if (isNaN(num)) return '---';
+                if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+                if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+                return Math.round(num).toLocaleString('ru-RU');
+            case 'currency':
+                if (isNaN(num)) return '---';
+                return num.toLocaleString('ru-RU') + ' \u20BD';
+            case 'percent':
+                if (isNaN(num)) return '---';
+                return num.toFixed(1) + '%';
+            case 'rating':
+                if (isNaN(num)) return '---';
+                return num.toFixed(1) + '/10';
+            default:
+                return String(value);
+        }
+    }
+
+    /* ============================================================
+       UTILITY: formatDate
+       ============================================================ */
+    function formatDate(value, locale) {
+        if (!value) return '---';
+        locale = locale || 'ru-RU';
+        var date = null;
+        var dotMatch = String(value).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+        if (dotMatch) {
+            date = new Date(parseInt(dotMatch[3]), parseInt(dotMatch[2]) - 1, parseInt(dotMatch[1]));
+        }
+        if (!date) {
+            var dashMatch = String(value).match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+            if (dashMatch) {
+                date = new Date(parseInt(dashMatch[1]), parseInt(dashMatch[2]) - 1, parseInt(dashMatch[3]));
+            }
+        }
+        if (!date) {
+            date = new Date(value);
+        }
+        if (isNaN(date.getTime())) return String(value);
+        return date.toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    /* ============================================================
+       UTILITY: renderLoadingSkeleton
+       ============================================================ */
+    function renderLoadingSkeleton() {
+        var kpiGrid = document.getElementById('kpi-grid');
+        var kpiHtml = '';
+        for (var i = 0; i < 4; i++) {
+            kpiHtml += '<div class="skeleton skeleton-card"></div>';
+        }
+        kpiGrid.innerHTML = kpiHtml;
+        document.getElementById('chart-primary').innerHTML = '<div class="skeleton skeleton-chart" style="width:100%;height:100%;"></div>';
+        document.getElementById('chart-comparison').innerHTML = '<div class="skeleton skeleton-chart" style="width:100%;height:100%;"></div>';
+        document.getElementById('data-table').innerHTML = '<div class="skeleton skeleton-table" style="width:100%;height:100%;"></div>';
+    }
+
+    /* ============================================================
+       UTILITY: renderEmptyState
+       ============================================================ */
+    function renderEmptyState(message) {
+        return '<div class="empty-state">' +
+            '<i data-lucide="search-x"></i>' +
+            '<p>' + (message || 'Нет данных') + '</p>' +
+            '</div>';
+    }
+
+    /* ============================================================
+       UTILITY: renderErrorState
+       ============================================================ */
+    function renderErrorState(containerId, message) {
+        var container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = '<div class="error-state">' +
+            '<i data-lucide="alert-triangle"></i>' +
+            '<p>' + (message || 'Ошибка загрузки данных') + '</p>' +
+            '</div>';
+        lucide.createIcons();
+    }
+
+    /* ============================================================
+       UTILITY: renderFooter
+       ============================================================ */
+    function renderFooter(metadata) {
+        var footer = document.getElementById('dashboard-footer');
+        if (!footer) return;
+        footer.innerHTML = '<div class="dashboard-footer">' +
+            '<div class="flex items-center gap-4 flex-wrap">' +
+                '<span>Собрано: 2026-03-19</span>' +
+                '<span>Источники: hostinghub, vpsbenchmarks, pikabu, vc.ru</span>' +
+            '</div>' +
+            '<div class="flex items-center gap-4">' +
+                '<span>Создано с помощью Superscraper</span>' +
+            '</div>' +
+        '</div>';
+    }
+
+    /* ============================================================
+       CHART: initChart
+       ============================================================ */
+    function initChart(id) {
+        var container = document.getElementById(id);
+        if (!container) return null;
+        if (chartInstances[id]) {
+            chartInstances[id].dispose();
+        }
+        var chart = echarts.init(container, null, { renderer: 'canvas' });
+        chartInstances[id] = chart;
+        return chart;
+    }
+
+    window.addEventListener('resize', function() {
+        Object.keys(chartInstances).forEach(function(id) {
+            if (chartInstances[id] && !chartInstances[id].isDisposed()) {
+                chartInstances[id].resize();
+            }
+        });
+    });
+
+    /* ============================================================
+       HELPER: getColumnKeys / getColumnsByType
+       ============================================================ */
+    function getColumnKeys() {
+        if (COLUMNS && Object.keys(COLUMNS).length > 0) return Object.keys(COLUMNS);
+        if (allData.length > 0) return Object.keys(allData[0]);
+        return [];
+    }
+
+    function getColumnType(key) {
+        if (COLUMNS && COLUMNS[key] && COLUMNS[key].type) return COLUMNS[key].type;
+        return 'text';
+    }
+
+    function getColumnLabel(key) {
+        if (COLUMNS && COLUMNS[key] && COLUMNS[key].label) return COLUMNS[key].label;
+        return key;
+    }
+
+    function getColumnsByType(type) {
+        return getColumnKeys().filter(function(k) { return getColumnType(k) === type; });
+    }
+
+    function getNumericColumns() {
+        return getColumnKeys().filter(function(k) {
+            var t = getColumnType(k);
+            return t === 'integer' || t === 'currency' || t === 'percent' || t === 'rating';
+        });
+    }
+
+    function getCategoryColumns() {
+        return getColumnKeys().filter(function(k) {
+            var t = getColumnType(k);
+            if (t === 'text' || t === 'boolean') {
+                var uniqueValues = new Set();
+                allData.forEach(function(row) {
+                    var val = row[k];
+                    if (val !== null && val !== undefined && val !== '' && val !== 'N/A') {
+                        uniqueValues.add(String(val));
+                    }
+                });
+                return uniqueValues.size > 0 && uniqueValues.size <= 15;
+            }
+            return false;
+        });
+    }
+
+    /* ============================================================
+       KPI: renderKPIs — Custom for VPS Hosting
+       ============================================================ */
+    function renderKPIs(data) {
+        var kpiGrid = document.getElementById('kpi-grid');
+        if (!data || data.length === 0) {
+            kpiGrid.innerHTML = renderEmptyState('Нет данных для KPI');
+            lucide.createIcons();
+            return;
+        }
+
+        var totalProviders = data.length;
+        var ruCount = data.filter(function(d) { return d['Сегмент'] === 'Россия'; }).length;
+        var intlCount = data.filter(function(d) { return d['Сегмент'] === 'Международный'; }).length;
+
+        // Median price
+        var prices = data.map(function(d) { return +d['Цена (руб.)']; }).filter(function(v) { return !isNaN(v) && v > 0; }).sort(function(a, b) { return a - b; });
+        var medianPrice = 0;
+        if (prices.length > 0) {
+            var mid = Math.floor(prices.length / 2);
+            medianPrice = prices.length % 2 !== 0 ? prices[mid] : Math.round((prices[mid - 1] + prices[mid]) / 2);
+        }
+
+        // Best rating
+        var bestRating = 0;
+        var bestRatingName = '---';
+        data.forEach(function(d) {
+            var r = parseFloat(d['Рейтинг hostinghub (из 10)']);
+            if (!isNaN(r) && r > bestRating) {
+                bestRating = r;
+                bestRatingName = d['Name'];
+            }
+        });
+
+        // Best benchmark
+        var bestBenchmark = 0;
+        var bestBenchmarkName = '---';
+        data.forEach(function(d) {
+            var b = parseFloat(d['Бенчмарк vpsbenchmarks (из 100)']);
+            if (!isNaN(b) && b > bestBenchmark) {
+                bestBenchmark = b;
+                bestBenchmarkName = d['Name'];
+            }
+        });
+
+        var kpis = [
+            {
+                icon: 'server',
+                label: 'Всего провайдеров',
+                value: totalProviders,
+                sub: ruCount + ' РФ / ' + intlCount + ' межд.',
+                displayValue: String(totalProviders)
+            },
+            {
+                icon: 'banknote',
+                label: 'Медианная цена VPS',
+                value: medianPrice,
+                sub: 'руб./мес.',
+                displayValue: medianPrice.toLocaleString('ru-RU') + ' \u20BD'
+            },
+            {
+                icon: 'star',
+                label: 'Лучший рейтинг',
+                value: bestRating,
+                sub: bestRatingName,
+                displayValue: bestRating > 0 ? bestRating.toFixed(1) + '/10' : '---'
+            },
+            {
+                icon: 'gauge',
+                label: 'Лучший бенчмарк',
+                value: bestBenchmark,
+                sub: bestBenchmarkName,
+                displayValue: bestBenchmark > 0 ? bestBenchmark + '/100' : '---'
+            }
+        ];
+
+        var html = '';
+        kpis.forEach(function(kpi) {
+            html += '<div class="glass-card">' +
+                '<div class="flex items-center gap-3 mb-3">' +
+                    '<div style="width:36px;height:36px;border-radius:8px;background:rgba(96,165,250,0.1);display:flex;align-items:center;justify-content:center;">' +
+                        '<i data-lucide="' + kpi.icon + '" style="width:18px;height:18px;color:#60a5fa;"></i>' +
+                    '</div>' +
+                    '<span style="font-size:14px;font-weight:500;color:#94a3b8;">' + kpi.label + '</span>' +
+                '</div>' +
+                '<div class="flex items-end justify-between">' +
+                    '<span style="font-size:30px;font-weight:700;color:#f8fafc;">' + kpi.displayValue + '</span>' +
+                    '<span style="font-size:12px;color:var(--color-text-secondary);">' + kpi.sub + '</span>' +
+                '</div>' +
+            '</div>';
+        });
+
+        kpiGrid.innerHTML = html;
+        lucide.createIcons();
+    }
+
+    /* ============================================================
+       UTILITY: htmlCellRenderer — wraps HTML-returning fn for AG Grid
+       ============================================================ */
+    function htmlCellRenderer(fn) {
+        return fn;
+    }
+
+    /* ============================================================
+       TABLE: renderTable — Custom for VPS Hosting
+       ============================================================ */
+    function renderTable(data) {
+        var tableContainer = document.getElementById('data-table');
+        if (!data || data.length === 0) {
+            tableContainer.innerHTML = renderEmptyState('Нет записей по текущим фильтрам');
+            lucide.createIcons();
+            gridApi = null;
+            return;
+        }
+
+        // 8 visible columns per creative brief
+        var visibleCols = ['Name', 'Страна', 'Цена (руб.)', 'CPU (vCPU)', 'RAM (ГБ)', 'SSD (ГБ)', 'Рейтинг hostinghub (из 10)', 'Бенчмарк vpsbenchmarks (из 100)'];
+        var allCols = getColumnKeys();
+
+        var columnDefs = allCols.map(function(key) {
+            var colType = getColumnType(key);
+            var label = getColumnLabel(key);
+            var def = {
+                field: key,
+                headerName: label,
+                sortable: true,
+                filter: true,
+                resizable: true,
+                hide: visibleCols.indexOf(key) === -1
+            };
+
+            if (key === 'Name') {
+                def.pinned = 'left';
+                def.minWidth = 200;
+                def.cellRenderer = htmlCellRenderer(function(params) {
+                    var name = params.value || '';
+                    var tier = params.data['Ценовой тир'] || '';
+                    var segment = params.data['Сегмент'] || '';
+                    var html = '<div style="display:flex;align-items:center;gap:8px;">';
+                    html += '<span style="font-weight:600;">' + name + '</span>';
+                    if (tier === 'Промо') {
+                        html += '<span class="badge-promo" title="Промо-цена">Промо</span>';
+                    }
+                    html += '</div>';
+                    return html;
+                });
+            } else if (key === 'Цена (руб.)') {
+                def.minWidth = 130;
+                def.type = 'numericColumn';
+                def.cellRenderer = htmlCellRenderer(function(params) {
+                    var val = params.value;
+                    if (val === null || val === undefined || val === '') return '<span class="badge-na">---</span>';
+                    var num = parseFloat(val);
+                    if (isNaN(num)) return '<span class="badge-na">---</span>';
+                    var tierBadge = '';
+                    if (num < 150) tierBadge = ' <span class="badge-budget">Бюджет</span>';
+                    else if (num <= 350) tierBadge = ' <span class="badge-mid">Средний</span>';
+                    else tierBadge = ' <span class="badge-premium">Премиум</span>';
+                    return '<span style="font-weight:600;">' + num.toLocaleString('ru-RU') + ' \u20BD</span>' + tierBadge;
+                });
+                def.comparator = function(a, b) {
+                    return (parseFloat(a) || 0) - (parseFloat(b) || 0);
+                };
+            } else if (key === 'CPU (vCPU)' || key === 'RAM (ГБ)' || key === 'SSD (ГБ)') {
+                def.minWidth = 90;
+                def.type = 'numericColumn';
+                def.cellRenderer = htmlCellRenderer(function(params) {
+                    var val = params.value;
+                    if (val === null || val === undefined || val === '' || val === 'N/A') return '<span class="badge-na">---</span>';
+                    var num = parseFloat(val);
+                    if (isNaN(num)) return '<span class="badge-na">---</span>';
+                    return '<span>' + num + '</span>';
+                });
+                def.comparator = function(a, b) {
+                    return (parseFloat(a) || 0) - (parseFloat(b) || 0);
+                };
+            } else if (key === 'Рейтинг hostinghub (из 10)') {
+                def.minWidth = 160;
+                def.cellRenderer = htmlCellRenderer(function(params) {
+                    var val = params.value;
+                    if (val === null || val === undefined || val === '' || val === 'N/A') return '<span class="badge-na">---</span>';
+                    return formatNumber(val, 'rating');
+                });
+                def.comparator = function(a, b) {
+                    return (parseFloat(a) || 0) - (parseFloat(b) || 0);
+                };
+            } else if (key === 'Бенчмарк vpsbenchmarks (из 100)') {
+                def.minWidth = 130;
+                def.type = 'numericColumn';
+                def.cellRenderer = htmlCellRenderer(function(params) {
+                    var val = params.value;
+                    if (val === null || val === undefined || val === '' || val === 'N/A') return '<span class="badge-na">---</span>';
+                    var num = parseFloat(val);
+                    if (isNaN(num)) return '<span class="badge-na">---</span>';
+                    return '<div style="display:flex;align-items:center;gap:8px;">' +
+                        '<div class="progress-container" style="flex:1;">' +
+                            '<div class="progress-fill" style="width:' + num + '%;"></div>' +
+                        '</div>' +
+                        '<span style="font-size:12px;color:var(--color-text-secondary);min-width:35px;text-align:right;">' + num + '/100</span>' +
+                    '</div>';
+                });
+                def.comparator = function(a, b) {
+                    return (parseFloat(a) || 0) - (parseFloat(b) || 0);
+                };
+            } else if (colType === 'boolean') {
+                def.width = 100;
+                def.cellRenderer = htmlCellRenderer(function(params) {
+                    var val = String(params.value || '').trim();
+                    if (val === 'Да') return '<span class="badge-yes">Да</span>';
+                    if (val === 'Нет') return '<span class="badge-no">Нет</span>';
+                    if (val === 'N/A' || val === '') return '<span class="badge-na">---</span>';
+                    return '<span class="badge-partial">' + val + '</span>';
+                });
+            } else if (colType === 'url') {
+                def.width = 100;
+                def.cellRenderer = htmlCellRenderer(function(params) {
+                    if (!params.value) return '<span class="badge-na">---</span>';
+                    return '<a href="' + params.value + '" target="_blank" rel="noopener" style="color:#60a5fa;text-decoration:underline;font-size:12px;" onclick="event.stopPropagation();">Открыть</a>';
+                });
+            } else if (colType === 'date') {
+                def.width = 130;
+                def.cellRenderer = htmlCellRenderer(function(params) {
+                    return formatDate(params.value, 'ru-RU');
+                });
+            } else if (key === 'Страна') {
+                def.minWidth = 120;
+                def.cellRenderer = htmlCellRenderer(function(params) {
+                    if (params.value === null || params.value === undefined || params.value === '' || params.value === 'N/A') {
+                        return '<span class="badge-na">---</span>';
+                    }
+                    return String(params.value);
+                });
+            } else {
+                def.minWidth = 120;
+                def.flex = 1;
+                // General N/A handler for text
+                def.cellRenderer = htmlCellRenderer(function(params) {
+                    if (params.value === null || params.value === undefined || params.value === '' || params.value === 'N/A') {
+                        return '<span class="badge-na">---</span>';
+                    }
+                    return String(params.value).length > 80 ? String(params.value).substring(0, 80) + '...' : String(params.value);
+                });
+            }
+
+            return def;
+        });
+
+        var gridOptions = {
+            columnDefs: columnDefs,
+            rowData: data,
+            pagination: true,
+            paginationPageSize: 50,
+            domLayout: 'normal',
+            animateRows: true,
+            rowSelection: 'single',
+            suppressCellFocus: true,
+            onRowClicked: function(event) {
+                showDetailPanel(event.data);
+            },
+            defaultColDef: {
+                sortable: true,
+                filter: true,
+                resizable: true
+            }
+        };
+
+        tableContainer.innerHTML = '';
+        new agGrid.Grid(tableContainer, gridOptions);
+        gridApi = gridOptions.api;
+        // Force cell renderers to execute (AG Grid CDN timing workaround)
+        setTimeout(function() {
+            if (gridApi) gridApi.refreshCells({ force: true });
+        }, 50);
+    }
+
+    /* ============================================================
+       TABLE: exportCSV
+       ============================================================ */
+    function exportCSV() {
+        if (!gridApi) return;
+        gridApi.exportDataAsCsv({
+            fileName: 'vps-hosting-export.csv',
+            allColumns: true
+        });
+    }
+
+    /* ============================================================
+       FILTERS: initFilters
+       ============================================================ */
+    function initFilters() {
+        var container = document.getElementById('filter-dropdowns');
+        if (!container) return;
+        container.innerHTML = '';
+
+        // Custom filter columns: Segment, Ценовой тир, Поддержка 24/7
+        var filterCols = ['Сегмент', 'Ценовой тир', 'Поддержка 24/7', 'Страна'];
+
+        filterCols.forEach(function(col) {
+            var uniqueValues = [];
+            allData.forEach(function(row) {
+                var val = row[col];
+                if (val !== null && val !== undefined && val !== '' && val !== 'N/A' && uniqueValues.indexOf(String(val)) === -1) {
+                    uniqueValues.push(String(val));
+                }
+            });
+            uniqueValues.sort();
+
+            if (uniqueValues.length === 0 || uniqueValues.length > 30) return;
+
+            var wrapper = document.createElement('div');
+            wrapper.className = 'mb-3';
+
+            var label = document.createElement('label');
+            label.textContent = getColumnLabel(col);
+            wrapper.appendChild(label);
+
+            var select = document.createElement('select');
+            select.setAttribute('data-filter-column', col);
+
+            var allOption = document.createElement('option');
+            allOption.value = '';
+            allOption.textContent = 'Все';
+            select.appendChild(allOption);
+
+            uniqueValues.forEach(function(v) {
+                var opt = document.createElement('option');
+                opt.value = v;
+                opt.textContent = v;
+                select.appendChild(opt);
+            });
+
+            select.addEventListener('change', function() {
+                if (this.value) {
+                    activeFilters[col] = this.value;
+                } else {
+                    delete activeFilters[col];
+                }
+                applyFilters();
+            });
+
+            wrapper.appendChild(select);
+            container.appendChild(wrapper);
+        });
+    }
+
+    /* ============================================================
+       FILTERS: initRangeSliders
+       ============================================================ */
+    function initRangeSliders() {
+        var container = document.getElementById('filter-range-sliders');
+        if (!container) return;
+        container.innerHTML = '';
+
+        var rangeCols = ['Цена (руб.)'];
+
+        rangeCols.forEach(function(col) {
+            var values = allData.map(function(r) { return parseFloat(r[col]); }).filter(function(v) { return !isNaN(v); });
+            if (values.length === 0) return;
+
+            var minVal = Math.min.apply(null, values);
+            var maxVal = Math.max.apply(null, values);
+            if (minVal === maxVal) return;
+
+            rangeFilters[col] = { min: minVal, max: maxVal, currentMin: minVal, currentMax: maxVal };
+
+            var wrapper = document.createElement('div');
+            wrapper.className = 'mb-4';
+
+            var label = document.createElement('label');
+            label.textContent = 'Цена, руб.';
+            wrapper.appendChild(label);
+
+            var sliderContainer = document.createElement('div');
+            sliderContainer.className = 'range-slider-container';
+            sliderContainer.setAttribute('data-range-column', col);
+
+            var track = document.createElement('div');
+            track.className = 'range-slider-track';
+            sliderContainer.appendChild(track);
+
+            var fill = document.createElement('div');
+            fill.className = 'range-slider-fill';
+            fill.style.left = '0%';
+            fill.style.width = '100%';
+            sliderContainer.appendChild(fill);
+
+            var handleMin = document.createElement('div');
+            handleMin.className = 'range-slider-handle';
+            handleMin.setAttribute('data-handle', 'min');
+            handleMin.style.left = '0%';
+            sliderContainer.appendChild(handleMin);
+
+            var handleMax = document.createElement('div');
+            handleMax.className = 'range-slider-handle';
+            handleMax.setAttribute('data-handle', 'max');
+            handleMax.style.left = '100%';
+            sliderContainer.appendChild(handleMax);
+
+            wrapper.appendChild(sliderContainer);
+
+            var labels = document.createElement('div');
+            labels.className = 'range-slider-labels';
+            var labelMin = document.createElement('span');
+            labelMin.className = 'range-label-min';
+            labelMin.textContent = minVal + ' \u20BD';
+            var labelMax = document.createElement('span');
+            labelMax.className = 'range-label-max';
+            labelMax.textContent = maxVal + ' \u20BD';
+            labels.appendChild(labelMin);
+            labels.appendChild(labelMax);
+            wrapper.appendChild(labels);
+
+            container.appendChild(wrapper);
+
+            setupRangeSliderDrag(sliderContainer, col, minVal, maxVal);
+        });
+    }
+
+    function setupRangeSliderDrag(sliderContainer, col, minVal, maxVal) {
+        var handles = sliderContainer.querySelectorAll('.range-slider-handle');
+        var fill = sliderContainer.querySelector('.range-slider-fill');
+        var wrapper = sliderContainer.parentElement;
+        var labelMinEl = wrapper.querySelector('.range-label-min');
+        var labelMaxEl = wrapper.querySelector('.range-label-max');
+
+        handles.forEach(function(handle) {
+            var isDragging = false;
+
+            function onMouseDown(e) {
+                e.preventDefault();
+                isDragging = true;
+                document.addEventListener('mousemove', onMouseMove);
+                document.addEventListener('mouseup', onMouseUp);
+            }
+
+            function onTouchStart(e) {
+                isDragging = true;
+                document.addEventListener('touchmove', onTouchMove, { passive: false });
+                document.addEventListener('touchend', onTouchEnd);
+            }
+
+            function getPercent(clientX) {
+                var rect = sliderContainer.getBoundingClientRect();
+                var pct = (clientX - rect.left) / rect.width;
+                return Math.max(0, Math.min(1, pct));
+            }
+
+            function updatePosition(pct) {
+                var isMin = handle.getAttribute('data-handle') === 'min';
+                var value = minVal + pct * (maxVal - minVal);
+
+                if (isMin) {
+                    var maxPct = parseFloat(sliderContainer.querySelector('[data-handle="max"]').style.left) / 100;
+                    if (pct > maxPct) pct = maxPct;
+                    value = minVal + pct * (maxVal - minVal);
+                    rangeFilters[col].currentMin = value;
+                    handle.style.left = (pct * 100) + '%';
+                    fill.style.left = (pct * 100) + '%';
+                    fill.style.width = ((maxPct - pct) * 100) + '%';
+                    labelMinEl.textContent = Math.round(value) + ' \u20BD';
+                } else {
+                    var minPct = parseFloat(sliderContainer.querySelector('[data-handle="min"]').style.left) / 100;
+                    if (pct < minPct) pct = minPct;
+                    value = minVal + pct * (maxVal - minVal);
+                    rangeFilters[col].currentMax = value;
+                    handle.style.left = (pct * 100) + '%';
+                    fill.style.width = ((pct - minPct) * 100) + '%';
+                    labelMaxEl.textContent = Math.round(value) + ' \u20BD';
+                }
+            }
+
+            function onMouseMove(e) {
+                if (!isDragging) return;
+                updatePosition(getPercent(e.clientX));
+            }
+
+            function onTouchMove(e) {
+                if (!isDragging) return;
+                e.preventDefault();
+                updatePosition(getPercent(e.touches[0].clientX));
+            }
+
+            function onMouseUp() {
+                isDragging = false;
+                document.removeEventListener('mousemove', onMouseMove);
+                document.removeEventListener('mouseup', onMouseUp);
+                applyFilters();
+            }
+
+            function onTouchEnd() {
+                isDragging = false;
+                document.removeEventListener('touchmove', onTouchMove);
+                document.removeEventListener('touchend', onTouchEnd);
+                applyFilters();
+            }
+
+            handle.addEventListener('mousedown', onMouseDown);
+            handle.addEventListener('touchstart', onTouchStart, { passive: true });
+        });
+    }
+
+    /* ============================================================
+       FILTERS: applyFilters
+       ============================================================ */
+    function applyFilters() {
+        var searchTerm = (document.getElementById('search-input').value || '').toLowerCase().trim();
+
+        filteredData = allData.filter(function(row) {
+            if (searchTerm) {
+                var match = false;
+                var keys = Object.keys(row);
+                for (var i = 0; i < keys.length; i++) {
+                    if (String(row[keys[i]] || '').toLowerCase().indexOf(searchTerm) > -1) {
+                        match = true;
+                        break;
+                    }
+                }
+                if (!match) return false;
+            }
+
+            var filterKeys = Object.keys(activeFilters);
+            for (var j = 0; j < filterKeys.length; j++) {
+                var col = filterKeys[j];
+                if (col === '_chartFilter') {
+                    var cf = activeFilters[col];
+                    if (String(row[cf.col]) !== cf.val) return false;
+                } else {
+                    if (String(row[col]) !== activeFilters[col]) return false;
+                }
+            }
+
+            var rangeKeys = Object.keys(rangeFilters);
+            for (var k = 0; k < rangeKeys.length; k++) {
+                var rCol = rangeKeys[k];
+                var rf = rangeFilters[rCol];
+                var numVal = parseFloat(row[rCol]);
+                if (!isNaN(numVal)) {
+                    if (numVal < rf.currentMin || numVal > rf.currentMax) return false;
+                }
+            }
+
+            return true;
+        });
+
+        renderKPIs(filteredData);
+        renderPrimaryChart(filteredData);
+        renderComparisonChart(filteredData);
+        renderTable(filteredData);
+    }
+
+    /* ============================================================
+       FILTERS: resetFilters
+       ============================================================ */
+    function resetFilters() {
+        document.getElementById('search-input').value = '';
+        activeFilters = {};
+        var selects = document.querySelectorAll('[data-filter-column]');
+        selects.forEach(function(s) { s.value = ''; });
+
+        Object.keys(rangeFilters).forEach(function(col) {
+            var rf = rangeFilters[col];
+            rf.currentMin = rf.min;
+            rf.currentMax = rf.max;
+
+            var sliderContainer = document.querySelector('[data-range-column="' + col + '"]');
+            if (sliderContainer) {
+                var handleMin = sliderContainer.querySelector('[data-handle="min"]');
+                var handleMax = sliderContainer.querySelector('[data-handle="max"]');
+                var fill = sliderContainer.querySelector('.range-slider-fill');
+                handleMin.style.left = '0%';
+                handleMax.style.left = '100%';
+                fill.style.left = '0%';
+                fill.style.width = '100%';
+            }
+            var wrapper = sliderContainer ? sliderContainer.parentElement : null;
+            if (wrapper) {
+                var labelMin = wrapper.querySelector('.range-label-min');
+                var labelMax = wrapper.querySelector('.range-label-max');
+                if (labelMin) labelMin.textContent = Math.round(rf.min) + ' \u20BD';
+                if (labelMax) labelMax.textContent = Math.round(rf.max) + ' \u20BD';
+            }
+        });
+
+        applyFilters();
+    }
+
+    /* ============================================================
+       SIDEBAR: toggleSidebar (mobile)
+       ============================================================ */
+    function toggleSidebar() {
+        var sidebar = document.getElementById('sidebar');
+        sidebar.classList.toggle('open');
+    }
+
+    /* ============================================================
+       DETAIL PANEL: showDetailPanel
+       ============================================================ */
+    function showDetailPanel(rowData) {
+        if (!rowData) return;
+
+        var panel = document.getElementById('detail-panel');
+        var overlay = document.getElementById('detail-overlay');
+        var titleEl = document.getElementById('detail-title');
+        var contentEl = document.getElementById('detail-content');
+
+        titleEl.textContent = rowData['Name'] || 'Подробности';
+
+        var keys = getColumnKeys();
+        var html = '';
+        keys.forEach(function(key) {
+            var value = rowData[key];
+            var colType = getColumnType(key);
+            var displayValue = '';
+
+            if (value === null || value === undefined || value === '') {
+                displayValue = '<span class="badge-na">---</span>';
+            } else if (colType === 'url') {
+                displayValue = '<a class="detail-link" href="' + value + '" target="_blank" rel="noopener">' +
+                    '<i data-lucide="external-link" style="width:14px;height:14px;"></i>' +
+                    'Открыть сайт</a>';
+            } else if (colType === 'boolean') {
+                var boolVal = String(value).trim();
+                if (boolVal === 'Да') displayValue = '<span class="badge-yes">Да</span>';
+                else if (boolVal === 'Нет') displayValue = '<span class="badge-no">Нет</span>';
+                else if (boolVal === 'N/A') displayValue = '<span class="badge-na">---</span>';
+                else displayValue = '<span class="badge-partial">' + value + '</span>';
+            } else if (colType === 'rating') {
+                displayValue = formatNumber(value, 'rating');
+            } else if (colType === 'date') {
+                displayValue = formatDate(value, 'ru-RU');
+            } else if (colType === 'integer' && key === 'Цена (руб.)') {
+                var num = parseFloat(value);
+                displayValue = !isNaN(num) ? num.toLocaleString('ru-RU') + ' \u20BD' : String(value);
+            } else {
+                displayValue = String(value);
+                if (displayValue === 'N/A') displayValue = '<span class="badge-na">---</span>';
+            }
+
+            html += '<div class="detail-field">' +
+                '<div class="detail-label">' + getColumnLabel(key) + '</div>' +
+                '<div class="detail-value">' + displayValue + '</div>' +
+            '</div>';
+        });
+
+        contentEl.innerHTML = html;
+        panel.classList.add('open');
+        overlay.classList.add('open');
+        lucide.createIcons();
+    }
+
+    /* ============================================================
+       DETAIL PANEL: closeDetailPanel
+       ============================================================ */
+    function closeDetailPanel() {
+        document.getElementById('detail-panel').classList.remove('open');
+        document.getElementById('detail-overlay').classList.remove('open');
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeDetailPanel();
+            var sidebar = document.getElementById('sidebar');
+            if (sidebar.classList.contains('open')) {
+                sidebar.classList.remove('open');
+            }
+        }
+    });
+
+    /* ============================================================
+       PRIMARY CHART: Horizontal bar — all 28 providers sorted by price
+       Color by Россия vs Международный
+       ============================================================ */
+    function renderPrimaryChart(data) {
+        if (data.length === 0) {
+            document.getElementById('chart-primary').innerHTML = '<div class="empty-state"><p>Нет данных</p></div>';
+            return;
+        }
+        var chart = initChart('chart-primary');
+        var sorted = data.slice().sort(function(a, b) { return (+a['Цена (руб.)']) - (+b['Цена (руб.)']); }).reverse();
+        var names = sorted.map(function(d) {
+            var name = String(d['Name']);
+            if (d['Ценовой тир'] === 'Промо') name += ' \u26A0';
+            return name.length > 18 ? name.substring(0, 18) + '...' : name;
+        });
+        var values = sorted.map(function(d) { return +d['Цена (руб.)']; });
+        var colors = sorted.map(function(d) {
+            if (d['Ценовой тир'] === 'Промо') return COLOR_PROMO;
+            return d['Сегмент'] === 'Международный' ? COLOR_INTL : COLOR_RUSSIA;
+        });
+        var fullNames = sorted.map(function(d) { return d['Name']; });
+
+        chart.setOption({
+            tooltip: {
+                ...TOOLTIP_STYLE,
+                trigger: 'axis',
+                axisPointer: { type: 'shadow' },
+                formatter: function(params) {
+                    var idx = params[0].dataIndex;
+                    var d = sorted[idx];
+                    var html = '<div style="font-weight:600;margin-bottom:4px;">' + d['Name'] + '</div>';
+                    html += '<div>Цена: <b>' + (+d['Цена (руб.)']).toLocaleString('ru-RU') + ' \u20BD/мес.</b></div>';
+                    html += '<div>Сегмент: ' + (d['Сегмент'] || '---') + '</div>';
+                    html += '<div>Страна: ' + (d['Страна'] || '---') + '</div>';
+                    if (d['Ценовой тир'] === 'Промо') html += '<div style="color:#d97706;font-weight:600;">Промо-цена</div>';
+                    return html;
+                }
+            },
+            legend: {
+                data: ['Россия', 'Международный', 'Промо'],
+                bottom: 0,
+                textStyle: { color: '#e2e8f0' },
+                itemStyle: {}
+            },
+            grid: { left: '3%', right: '6%', bottom: '10%', top: '3%', containLabel: true },
+            xAxis: {
+                type: 'value',
+                name: 'Цена, руб./мес.',
+                nameTextStyle: { color: '#94a3b8' },
+                axisLabel: { color: '#94a3b8', formatter: function(v) { return v >= 1000 ? (v / 1000).toFixed(0) + 'K' : v; } },
+                axisLine: { lineStyle: { color: '#334155' } },
+                splitLine: { lineStyle: { color: '#334155', type: 'dashed' } }
+            },
+            yAxis: {
+                type: 'category',
+                data: names,
+                axisLabel: { color: '#94a3b8', width: 140, overflow: 'truncate', fontSize: 12 },
+                axisLine: { lineStyle: { color: '#334155' } }
+            },
+            series: [{
+                type: 'bar',
+                data: values.map(function(v, i) {
+                    var baseColor = colors[i];
+                    return {
+                        value: v,
+                        itemStyle: {
+                            borderRadius: [0, 4, 4, 0],
+                            color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                                { offset: 0, color: baseColor + '33' },
+                                { offset: 1, color: baseColor }
+                            ])
+                        }
+                    };
+                }),
+                barMaxWidth: 22,
+                animationDelay: function(idx) { return idx * 50; }
+            }],
+            animationDuration: 1500,
+            animationEasing: 'cubicOut'
+        });
+
+        chart.on('click', function(p) {
+            activeFilters._chartFilter = { col: 'Name', val: fullNames[p.dataIndex] };
+            applyFilters();
+        });
+    }
+
+    /* ============================================================
+       COMPARISON CHART: Scatter — Price vs RAM, bubble = SSD, color = segment
+       ============================================================ */
+    function renderComparisonChart(data) {
+        // Filter records with complete data for scatter
+        var scatterData = data.filter(function(d) {
+            var price = parseFloat(d['Цена (руб.)']);
+            var ram = parseFloat(d['RAM (ГБ)']);
+            return !isNaN(price) && price > 0 && !isNaN(ram) && ram > 0;
+        });
+
+        if (scatterData.length === 0) {
+            document.getElementById('chart-comparison').innerHTML = '<div class="empty-state"><p>Недостаточно данных для графика (нет записей с ценой и RAM)</p></div>';
+            return;
+        }
+
+        var chart = initChart('chart-comparison');
+
+        // Group by segment
+        var groups = { 'Россия': [], 'Международный': [] };
+        scatterData.forEach(function(d) {
+            var seg = d['Сегмент'] || 'Россия';
+            if (!groups[seg]) groups[seg] = [];
+            groups[seg].push(d);
+        });
+
+        var series = [];
+        var segmentColors = { 'Россия': COLOR_RUSSIA, 'Международный': COLOR_INTL };
+
+        Object.keys(groups).forEach(function(seg) {
+            if (groups[seg].length === 0) return;
+            series.push({
+                type: 'scatter',
+                name: seg,
+                data: groups[seg].map(function(d) {
+                    var ssd = parseFloat(d['SSD (ГБ)']) || 10;
+                    var size = Math.max(12, Math.min(40, ssd / 1.5 + 8));
+                    return {
+                        value: [+d['Цена (руб.)'], +d['RAM (ГБ)']],
+                        symbolSize: size,
+                        _name: d['Name'],
+                        _ssd: ssd,
+                        _country: d['Страна']
+                    };
+                }),
+                itemStyle: { color: segmentColors[seg] || '#60a5fa' },
+                emphasis: {
+                    itemStyle: { shadowBlur: 10, shadowColor: 'rgba(0,0,0,0.5)' }
+                }
+            });
+        });
+
+        var shownCount = scatterData.length;
+        var totalCount = data.length;
+        var warningText = shownCount < totalCount ? ' (показано ' + shownCount + ' из ' + totalCount + ')' : '';
+
+        chart.setOption({
+            tooltip: {
+                ...TOOLTIP_STYLE,
+                trigger: 'item',
+                formatter: function(p) {
+                    var d = p.data;
+                    return '<div style="font-weight:600;margin-bottom:4px;">' + d._name + '</div>' +
+                        '<div>Цена: <b>' + d.value[0].toLocaleString('ru-RU') + ' \u20BD</b></div>' +
+                        '<div>RAM: <b>' + d.value[1] + ' ГБ</b></div>' +
+                        '<div>SSD: <b>' + d._ssd + ' ГБ</b></div>' +
+                        '<div>Страна: ' + (d._country || '---') + '</div>';
+                }
+            },
+            legend: {
+                data: Object.keys(groups).filter(function(k) { return groups[k].length > 0; }),
+                bottom: 0,
+                textStyle: { color: '#e2e8f0' }
+            },
+            grid: { left: '3%', right: '6%', bottom: '12%', top: '6%', containLabel: true },
+            xAxis: {
+                type: 'value',
+                name: 'Цена, руб./мес.' + warningText,
+                nameTextStyle: { color: '#94a3b8', fontSize: 11 },
+                axisLabel: { color: '#94a3b8' },
+                axisLine: { lineStyle: { color: '#334155' } },
+                splitLine: { lineStyle: { color: '#334155', type: 'dashed' } }
+            },
+            yAxis: {
+                type: 'value',
+                name: 'RAM, ГБ',
+                nameTextStyle: { color: '#94a3b8' },
+                axisLabel: { color: '#94a3b8' },
+                axisLine: { lineStyle: { color: '#334155' } },
+                splitLine: { lineStyle: { color: '#334155', type: 'dashed' } }
+            },
+            series: series,
+            animationDuration: 1500,
+            animationEasing: 'cubicOut'
+        });
+
+        chart.on('click', function(p) {
+            if (p.data && p.data._name) {
+                activeFilters._chartFilter = { col: 'Name', val: p.data._name };
+                applyFilters();
+            }
+        });
+    }
+
+    /* ============================================================
+       INITIALIZATION
+       ============================================================ */
+    (function() {
+        renderLoadingSkeleton();
+        setTimeout(function() {
+            initFilters();
+            initRangeSliders();
+            applyFilters();
+            renderFooter();
+            lucide.createIcons();
+        }, 100);
+    })();
+    </script>
+</body>
+</html>
